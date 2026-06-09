@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Imposter Game</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap');
+:root{
+  --navy:#41436A;--plum:#984063;--coral:#F64668;--peach:#FE9677;
+  --bg:#1e1f3a;--bg2:#272849;--bg3:#32345a;
+  --border:rgba(254,150,119,0.18);
+  --text:#f0edf8;--muted:#9a97bb;--white:#ffffff;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* NAV */
+.navbar{background:var(--bg2);border-bottom:1.5px solid var(--border);padding:0 20px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.navbar-title{font-family:'Poppins',sans-serif;font-size:1.3rem;font-weight:800;background:linear-gradient(90deg,var(--peach),var(--coral));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.navbar-home{background:none;border:none;cursor:pointer;color:var(--peach);font-size:0.85rem;font-weight:600;display:flex;align-items:center;gap:5px;font-family:'Poppins',sans-serif;}
+
+.page{display:none;}.page.active{display:block;}
+.container{max-width:560px;margin:0 auto;padding:24px 18px 80px;}
+
+h1{font-family:'Poppins',sans-serif;font-size:1.65rem;font-weight:800;color:var(--text);margin-bottom:5px;}
+h2{font-family:'Poppins',sans-serif;font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:14px;}
+.subtitle{color:var(--muted);font-size:0.88rem;margin-bottom:24px;}
+
+.card{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:16px;}
+.card-label{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--peach);margin-bottom:12px;}
+
+.count-row{display:flex;align-items:center;gap:16px;}
+.count-btn{width:38px;height:38px;border-radius:50%;border:2px solid var(--plum);background:transparent;color:var(--peach);font-size:1.3rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;}
+.count-btn:hover{background:var(--plum);color:var(--white);}
+.count-num{font-family:'Poppins',sans-serif;font-size:2rem;font-weight:800;color:var(--peach);min-width:32px;text-align:center;}
+
+input[type="text"]{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:'Poppins',sans-serif;font-size:0.95rem;color:var(--text);background:var(--bg3);transition:border .15s;outline:none;}
+input[type="text"]:focus{border-color:var(--coral);}
+input[type="text"]::placeholder{color:var(--muted);}
+
+.player-list{display:flex;flex-direction:column;gap:10px;}
+.player-input-row{display:flex;align-items:center;gap:10px;}
+.player-num{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--plum),var(--coral));color:var(--white);font-size:0.78rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+.timer-row{display:flex;gap:10px;}
+.timer-btn{flex:1;padding:12px 8px;border-radius:10px;border:2px solid var(--border);background:var(--bg3);font-family:'Poppins',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;color:var(--muted);transition:all .15s;text-align:center;}
+.timer-btn.active{border-color:var(--coral);background:linear-gradient(135deg,rgba(246,70,104,0.18),rgba(254,150,119,0.12));color:var(--peach);}
+
+.cat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+.cat-btn{padding:10px 10px;border-radius:8px;border:2px solid var(--border);background:var(--bg3);font-family:'Poppins',sans-serif;font-size:0.82rem;font-weight:500;cursor:pointer;color:var(--text);text-align:left;transition:all .15s;display:flex;align-items:center;gap:6px;}
+.cat-btn.selected{border-color:var(--coral);background:linear-gradient(135deg,rgba(152,64,99,0.3),rgba(246,70,104,0.2));color:var(--peach);font-weight:600;}
+.cat-check{width:16px;height:16px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.6rem;color:transparent;transition:all .15s;}
+.cat-btn.selected .cat-check{background:var(--coral);border-color:var(--coral);color:var(--white);}
+
+.add-cat-row{display:flex;gap:8px;margin-top:10px;}
+.add-cat-row input{flex:1;}
+
+.btn-primary{width:100%;padding:14px;background:linear-gradient(135deg,var(--plum),var(--coral));color:var(--white);border:none;border-radius:10px;font-family:'Poppins',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:opacity .15s,transform .1s;letter-spacing:0.03em;}
+.btn-primary:hover{opacity:0.9;}.btn-primary:active{transform:scale(0.98);}
+.btn-secondary{width:100%;padding:13px;background:transparent;color:var(--peach);border:2px solid var(--plum);border-radius:10px;font-family:'Poppins',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all .15s;}
+.btn-secondary:hover{background:rgba(152,64,99,0.25);}
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0;}
+
+.progress-dots{display:flex;justify-content:center;gap:7px;margin-bottom:22px;flex-wrap:wrap;}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--bg3);border:1.5px solid var(--border);}
+.dot.active{background:var(--coral);border-color:var(--coral);}
+.dot.done{background:var(--plum);border-color:var(--plum);}
+
+.reveal-card{background:var(--bg2);border:2px solid var(--border);border-radius:18px;padding:28px 20px;text-align:center;margin-bottom:22px;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.reveal-player-name{font-family:'Poppins',sans-serif;font-size:1.4rem;font-weight:800;color:var(--peach);margin-bottom:5px;}
+.reveal-instruction{color:var(--muted);font-size:0.86rem;margin-bottom:20px;}
+.reveal-hidden{background:var(--bg3);border-radius:12px;padding:26px 20px;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;}
+.role-badge{display:inline-block;padding:4px 16px;border-radius:20px;font-size:0.78rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;}
+.role-badge.civilian{background:rgba(254,150,119,0.18);color:var(--peach);}
+.role-badge.imposter{background:rgba(246,70,104,0.2);color:var(--coral);}
+.reveal-word{font-family:'Poppins',sans-serif;font-size:2rem;font-weight:800;color:var(--text);}
+.reveal-word.imposter-word{color:var(--coral);}
+.reveal-mask{font-size:1.4rem;color:var(--muted);letter-spacing:6px;}
+.reveal-btns{display:flex;gap:12px;}
+.reveal-btns .btn-primary,.reveal-btns .btn-secondary{flex:1;}
+
+.round-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(246,70,104,0.15);color:var(--coral);padding:5px 14px;border-radius:20px;font-size:0.8rem;font-weight:700;margin-bottom:14px;text-transform:uppercase;letter-spacing:0.07em;border:1px solid rgba(246,70,104,0.3);}
+
+.timer-display{background:var(--bg2);border:2px solid var(--border);border-radius:14px;padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;transition:border-color .3s;}
+@keyframes pulse-border{0%,100%{border-color:var(--coral);}50%{border-color:var(--plum);}}
+.timer-display.urgent{border-color:var(--coral);animation:pulse-border 1s infinite;}
+.timer-display.final-mode{border-color:var(--coral);background:rgba(246,70,104,0.08);}
+.timer-clock{font-family:'Poppins',sans-serif;font-size:1.8rem;font-weight:800;color:var(--peach);transition:color .3s;}
+.timer-clock.urgent{color:var(--coral);}
+.timer-label{font-size:0.78rem;color:var(--muted);}
+
+.players-remaining{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+.player-chip{padding:5px 12px;border-radius:20px;font-size:0.82rem;font-weight:600;background:var(--bg3);color:var(--text);border:1px solid var(--border);}
+.player-chip.eliminated{background:rgba(246,70,104,0.1);color:var(--coral);text-decoration:line-through;border-color:rgba(246,70,104,0.3);}
+
+.vote-list{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.vote-item{display:flex;align-items:center;gap:14px;padding:14px 16px;border:2px solid var(--border);border-radius:10px;cursor:pointer;transition:all .15s;background:var(--bg3);}
+.vote-item:hover{border-color:var(--plum);background:rgba(152,64,99,0.2);}
+.vote-item.selected{border-color:var(--coral);background:rgba(246,70,104,0.12);}
+.vote-radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.vote-item.selected .vote-radio{border-color:var(--coral);background:var(--coral);}
+.vote-radio-inner{width:8px;height:8px;border-radius:50%;background:var(--white);display:none;}
+.vote-item.selected .vote-radio-inner{display:block;}
+.vote-name{font-size:0.95rem;font-weight:600;color:var(--text);}
+
+.wrong-banner{background:rgba(246,70,104,0.1);border:1.5px solid rgba(246,70,104,0.5);border-radius:10px;padding:12px 16px;margin-bottom:14px;color:var(--coral);font-size:0.88rem;display:none;}
+.wrong-banner.show{display:block;}
+
+.final-vote-banner{background:linear-gradient(135deg,rgba(246,70,104,0.18),rgba(152,64,99,0.15));border:2px solid var(--coral);border-radius:12px;padding:14px 16px;margin-bottom:14px;text-align:center;display:none;}
+.final-vote-banner.show{display:block;}
+.fvb-title{font-family:'Poppins',sans-serif;font-size:1rem;font-weight:800;color:var(--coral);margin-bottom:4px;}
+.fvb-sub{font-size:0.82rem;color:var(--peach);}
+
+.toast{position:fixed;top:68px;left:50%;transform:translateX(-50%) translateY(-10px);background:var(--navy);color:var(--text);padding:10px 22px;border-radius:30px;font-size:0.88rem;font-weight:600;opacity:0;transition:all .3s;pointer-events:none;z-index:999;white-space:nowrap;max-width:90vw;text-align:center;border:1px solid var(--border);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* WIN PAGE */
+.win-page-inner{min-height:calc(100vh - 58px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 18px 60px;text-align:center;position:relative;overflow:hidden;}
+.win-content{position:relative;z-index:1;width:100%;max-width:480px;}
+.win-emoji{font-size:5rem;margin-bottom:10px;display:block;animation:pop .5s cubic-bezier(.36,1.56,.64,1);}
+@keyframes pop{0%{transform:scale(0);}100%{transform:scale(1);}}
+.win-title-big{font-family:'Poppins',sans-serif;font-size:2.4rem;font-weight:800;margin-bottom:6px;line-height:1.1;}
+.win-title-big.civ{background:linear-gradient(135deg,var(--peach),var(--coral));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.win-title-big.imp{background:linear-gradient(135deg,var(--plum),var(--coral));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.win-desc{color:var(--muted);font-size:0.92rem;margin-bottom:26px;line-height:1.5;}
+.win-words-panel{background:var(--bg2);border:1.5px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;display:flex;gap:12px;}
+.win-word-half{flex:1;padding:14px 10px;border-radius:10px;background:var(--bg3);text-align:center;}
+.wwh-label{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;}
+.win-word-half.civ-h .wwh-label{color:var(--peach);}
+.win-word-half.imp-h .wwh-label{color:var(--coral);}
+.wwh-word{font-family:'Poppins',sans-serif;font-size:1.3rem;font-weight:800;}
+.win-word-half.civ-h .wwh-word{color:var(--peach);}
+.win-word-half.imp-h .wwh-word{color:var(--coral);}
+.win-imp-label{font-size:0.85rem;color:var(--muted);margin-bottom:22px;}
+.win-imp-label span{color:var(--coral);font-weight:700;}
+.btn-row{display:flex;gap:12px;}
+.btn-row .btn-primary,.btn-row .btn-secondary{flex:1;}
+
+.quick-start-info{background:rgba(254,150,119,0.08);border:1px solid rgba(254,150,119,0.2);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:0.85rem;color:var(--peach);}
+
+/* MODAL */
+#catModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:200;align-items:center;justify-content:center;padding:20px;}
+#catModal.open{display:flex;}
+.modal-inner{background:var(--bg2);border:1.5px solid var(--border);border-radius:16px;padding:24px;width:100%;max-width:480px;max-height:80vh;overflow-y:auto;}
+.modal-inner textarea{width:100%;height:180px;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:'Poppins',sans-serif;font-size:0.86rem;resize:vertical;outline:none;background:var(--bg3);color:var(--text);}
+.modal-inner textarea:focus{border-color:var(--coral);}
+
+/* CANVAS */
+#confettiCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+
+@media(max-width:480px){
+  h1{font-size:1.35rem;}.win-title-big{font-size:1.9rem;}
+  .wwh-word{font-size:1.1rem;}.cat-grid{grid-template-columns:1fr 1fr;}
+  .win-words-panel{flex-direction:column;}.timer-clock{font-size:1.5rem;}
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <span class="navbar-title" id="navTitle">Imposter</span>
+  <button class="navbar-home" onclick="goHome()" id="homeBtn" style="display:none">← Home</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<!-- SETUP -->
+<div class="page active" id="page-setup">
+<div class="container">
+  <h1>Set Up Game</h1>
+  <p class="subtitle">Configure players, timer &amp; categories.</p>
+
+  <div class="card">
+    <div class="card-label">Number of Players</div>
+    <div class="count-row">
+      <button class="count-btn" onclick="changeCount(-1)">−</button>
+      <span class="count-num" id="playerCount">4</span>
+      <button class="count-btn" onclick="changeCount(1)">+</button>
+      <span style="color:var(--muted);font-size:0.83rem;margin-left:4px;">max 10</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Player Names</div>
+    <div class="player-list" id="playerList"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Imposter</div>
+    <div style="background:linear-gradient(135deg,rgba(152,64,99,0.25),rgba(246,70,104,0.15));border:1.5px solid rgba(246,70,104,0.3);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:10px;">
+      <span style="font-size:1.4rem;">🕵️</span>
+      <div>
+        <div style="font-family:'Poppins',sans-serif;font-weight:700;color:var(--peach);font-size:0.95rem;">1 Imposter</div>
+        <div style="color:var(--muted);font-size:0.8rem;">One player gets a different word.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Discussion Timer</div>
+    <div class="timer-row">
+      <button class="timer-btn" id="t5" onclick="selectTimer(5)">⏱ 5 min</button>
+      <button class="timer-btn active" id="t10" onclick="selectTimer(10)">⏱ 10 min</button>
+      <button class="timer-btn" id="t15" onclick="selectTimer(15)">⏱ 15 min</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Pick Categories <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0;">(select one or more)</span></div>
+    <div class="cat-grid" id="catGrid"></div>
+    <hr class="divider"/>
+    <div class="card-label">Add Custom Category</div>
+    <div class="add-cat-row">
+      <input type="text" id="customCatName" placeholder="Category name"/>
+      <button class="btn-secondary" style="width:auto;padding:10px 14px;font-size:0.82rem;" onclick="openModal(false)">Add</button>
+    </div>
+  </div>
+
+  <button class="btn-primary" onclick="startGame()">Start Game →</button>
+</div>
+</div>
+
+<!-- REVEAL -->
+<div class="page" id="page-reveal">
+<div class="container">
+  <h2>Word Reveal</h2>
+  <p class="subtitle">Pass device to each player one by one.</p>
+  <div class="progress-dots" id="progressDots"></div>
+  <div class="reveal-card">
+    <div class="reveal-player-name" id="revealPlayerName"></div>
+    <div class="reveal-instruction">Tap <b>Show</b> to see your word — keep it secret!</div>
+    <div class="reveal-hidden" id="revealContent"><div class="reveal-mask">● ● ● ● ●</div></div>
+  </div>
+  <div class="reveal-btns">
+    <button class="btn-primary" id="showBtn" onclick="showWord()">👁 Show</button>
+    <button class="btn-secondary" id="nextRevealBtn" onclick="nextReveal()">Next →</button>
+  </div>
+</div>
+</div>
+
+<!-- VOTE -->
+<div class="page" id="page-vote">
+<div class="container">
+  <div class="round-badge" id="roundBadge">🗳 Round 1</div>
+  <h1>Vote the Imposter</h1>
+  <p class="subtitle">Discuss, then vote who you think is the imposter.</p>
+
+  <div class="timer-display" id="timerDisplay">
+    <div>
+      <div class="timer-clock" id="timerClock">10:00</div>
+      <div class="timer-label">Time remaining</div>
+    </div>
+    <div style="font-size:1.8rem;" id="timerIcon">⏳</div>
+  </div>
+
+  <div class="final-vote-banner" id="finalVoteBanner">
+    <div class="fvb-title">⚠️ Time's Up — Final Vote!</div>
+    <div class="fvb-sub">One last chance. Get it wrong and the imposter wins!</div>
+  </div>
+
+  <div class="wrong-banner" id="wrongBanner"></div>
+
+  <div class="card">
+    <div class="card-label">Players In Game</div>
+    <div class="players-remaining" id="playersRemaining"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Who is the Imposter?</div>
+    <div class="vote-list" id="voteList"></div>
+    <button class="btn-primary" id="voteSubmitBtn" onclick="submitVote()">Submit Vote</button>
+  </div>
+</div>
+</div>
+
+<!-- WIN -->
+<div class="page" id="page-win">
+<div class="win-page-inner">
+  <canvas id="confettiCanvas"></canvas>
+  <div class="win-content">
+    <span class="win-emoji" id="winEmoji"></span>
+    <div class="win-title-big" id="winTitle"></div>
+    <p class="win-desc" id="winDesc"></p>
+    <div class="win-words-panel">
+      <div class="win-word-half civ-h">
+        <div class="wwh-label">Civilian Word</div>
+        <div class="wwh-word" id="winCivWord"></div>
+      </div>
+      <div class="win-word-half imp-h">
+        <div class="wwh-label">Imposter Word</div>
+        <div class="wwh-word" id="winImpWord"></div>
+      </div>
+    </div>
+    <p class="win-imp-label" id="winImpNames"></p>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goHome()">🏠 Home</button>
+      <button class="btn-primary" onclick="playAgain()">🔄 Play Again</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- QUICK START -->
+<div class="page" id="page-quickstart">
+<div class="container">
+  <h1>Play Again</h1>
+  <p class="subtitle">Pick a new category and jump back in.</p>
+  <div class="quick-start-info" id="quickStartInfo"></div>
+  <div class="card">
+    <div class="card-label">Pick Categories</div>
+    <div class="cat-grid" id="catGridQuick"></div>
+    <hr class="divider"/>
+    <div class="card-label">Add Custom Category</div>
+    <div class="add-cat-row">
+      <input type="text" id="customCatNameQ" placeholder="Category name"/>
+      <button class="btn-secondary" style="width:auto;padding:10px 14px;font-size:0.82rem;" onclick="openModal(true)">Add</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-label">Discussion Timer</div>
+    <div class="timer-row">
+      <button class="timer-btn" id="qt5" onclick="selectTimerQ(5)">⏱ 5 min</button>
+      <button class="timer-btn active" id="qt10" onclick="selectTimerQ(10)">⏱ 10 min</button>
+      <button class="timer-btn" id="qt15" onclick="selectTimerQ(15)">⏱ 15 min</button>
+    </div>
+  </div>
+  <button class="btn-primary" onclick="startQuickGame()">Start Game →</button>
+</div>
+</div>
+
+<!-- MODAL -->
+<div id="catModal">
+<div class="modal-inner">
+  <h2 id="modalTitle" style="margin-bottom:4px;">Add Category</h2>
+  <p style="color:var(--muted);font-size:0.83rem;margin-bottom:12px;">Enter word pairs (Civilian : Imposter), one per line.</p>
+  <textarea id="modalPairs" placeholder="e.g.&#10;Pizza : Burger&#10;Mango : Papaya&#10;Cricket : Baseball"></textarea>
+  <p style="color:var(--muted);font-size:0.76rem;margin-top:6px;margin-bottom:14px;">Format: CivilianWord : ImposterWord — add at least 5 pairs.</p>
+  <div class="btn-row">
+    <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+    <button class="btn-primary" onclick="saveCustomCat()">Save Category</button>
+  </div>
+</div>
+</div>
+
+<script>
+const CATEGORIES={
+"🍕 Food & Drinks":[["Pizza","Burger"],["Mango","Papaya"],["Biryani","Pulao"],["Tea","Coffee"],["Ice Cream","Kulfi"],["Bread","Roti"],["Pasta","Noodles"],["Samosa","Kachori"],["Chocolate","Toffee"],["Milk","Lassi"],["Apple","Pear"],["Rice","Wheat"],["Cake","Pastry"],["Juice","Smoothie"],["Paneer","Tofu"],["Dosa","Idli"],["Sandwich","Wrap"],["Butter","Ghee"],["Soda","Lemonade"],["Chips","Popcorn"],["Halwa","Kheer"],["Omelette","Scrambled Eggs"],["Kebab","Tikka"],["Pav Bhaji","Misal Pav"],["Raita","Curd"],["Pickle","Chutney"],["Naan","Paratha"],["Curry","Gravy"],["Lasagna","Moussaka"],["Sushi","Sashimi"],["Waffle","Pancake"],["Brownie","Muffin"],["Espresso","Cappuccino"],["Lychee","Longan"],["Custard","Pudding"],["Tamarind","Kokum"],["Pakora","Bhajiya"],["Puri","Bhatura"],["Jalebi","Gulab Jamun"],["Ladoo","Barfi"]],
+"⚽ Sports & Games":[["Cricket","Baseball"],["Football","Rugby"],["Tennis","Badminton"],["Chess","Checkers"],["Swimming","Diving"],["Boxing","Wrestling"],["Hockey","Polo"],["Golf","Croquet"],["Volleyball","Handball"],["Basketball","Netball"],["Table Tennis","Squash"],["Archery","Javelin"],["Cycling","Triathlon"],["Kabaddi","Wrestling"],["Carrom","Billiards"],["Ludo","Snakes & Ladders"],["Marathon","Sprint"],["Gymnastics","Acrobatics"],["Surfing","Wakeboarding"],["Skiing","Snowboarding"],["Shooting","Archery"],["Judo","Karate"],["Kho-Kho","Tag"],["Dart","Bowling"],["Polo","Equestrian"],["Fencing","Sword Fighting"],["Rowing","Kayaking"],["Curling","Shuffleboard"],["Lacrosse","Field Hockey"],["Sumo","Wrestling"],["Hurdles","Steeplechase"],["High Jump","Long Jump"],["Decathlon","Pentathlon"],["Weightlifting","Powerlifting"],["Taekwondo","Judo"],["Handball","Water Polo"],["Go-Kart","Quad Bike"],["Paragliding","Skydiving"],["Relay Race","Sprint"],["Shot Put","Hammer Throw"]],
+"🐾 Animals":[["Dog","Wolf"],["Cat","Lynx"],["Lion","Tiger"],["Elephant","Mammoth"],["Crocodile","Alligator"],["Parrot","Macaw"],["Penguin","Puffin"],["Dolphin","Porpoise"],["Eagle","Hawk"],["Frog","Toad"],["Rabbit","Hare"],["Mouse","Rat"],["Deer","Gazelle"],["Bear","Panda"],["Shark","Barracuda"],["Butterfly","Moth"],["Peacock","Turkey"],["Ostrich","Emu"],["Chimpanzee","Baboon"],["Gorilla","Orangutan"],["Kangaroo","Wallaby"],["Cobra","Python"],["Giraffe","Okapi"],["Zebra","Horse"],["Camel","Llama"],["Flamingo","Heron"],["Owl","Eagle Owl"],["Seal","Sea Lion"],["Octopus","Squid"],["Lobster","Crab"],["Bison","Buffalo"],["Coyote","Jackal"],["Hedgehog","Porcupine"],["Salamander","Gecko"],["Piranha","Barracuda"],["Iguana","Monitor Lizard"],["Stingray","Manta Ray"],["Platypus","Echidna"],["Cheetah","Leopard"],["Macaque","Baboon"]],
+"🌍 Places & Travel":[["Beach","Lagoon"],["Mountain","Hill"],["Airport","Train Station"],["Hotel","Motel"],["Museum","Gallery"],["Passport","Visa"],["Forest","Jungle"],["Desert","Savanna"],["River","Canal"],["Temple","Mosque"],["Market","Mall"],["Palace","Fort"],["Village","Town"],["Island","Peninsula"],["Lighthouse","Watchtower"],["Bridge","Tunnel"],["Waterfall","Geyser"],["Cave","Canyon"],["Glacier","Iceberg"],["Volcano","Hot Spring"],["Cruise Ship","Ferry"],["Campsite","Resort"],["Safari","Zoo"],["Border","Checkpoint"],["Embassy","Consulate"],["Harbour","Port"],["Monastery","Ashram"],["Stadium","Arena"],["National Park","Wildlife Sanctuary"],["Skyscraper","Tower"],["Metro","Tram"],["Bazaar","Souk"],["Strait","Channel"],["Delta","Estuary"],["Plateau","Mesa"],["Bay","Gulf"],["Oasis","Mirage"],["Fjord","Inlet"],["Atoll","Reef"],["Continent","Subcontinent"]],
+"🎬 Movies & TV":[["Director","Producer"],["Actor","Stuntman"],["Scene","Shot"],["Script","Screenplay"],["Comedy","Satire"],["Thriller","Mystery"],["Documentary","Mockumentary"],["Sequel","Prequel"],["Cartoon","Anime"],["Cinema","Multiplex"],["Subtitle","Dubbing"],["Trailer","Teaser"],["Episode","Chapter"],["Season","Series"],["Villain","Antagonist"],["Cameo","Guest Role"],["Oscar","BAFTA"],["Soundtrack","Score"],["Storyboard","Shot List"],["Premiere","Launch"],["Flashback","Montage"],["Casting","Audition"],["VFX","CGI"],["Cinematographer","Camera Operator"],["Streaming","Download"],["Remake","Reboot"],["Biopic","Drama"],["Sitcom","Drama Series"],["Voice Actor","Narrator"],["Blooper","Outtake"],["Franchise","Universe"],["Cliffhanger","Twist"],["Green Screen","Chroma Key"],["Box Office","Opening Weekend"],["Ratings","Reviews"],["Pilot","Premiere Episode"],["Screening","Preview"],["Genre","Sub-genre"],["Editor","Post-Producer"],["Crew","Cast"]],
+"🎵 Music":[["Guitar","Ukulele"],["Drum","Tabla"],["Piano","Keyboard"],["Singer","Vocalist"],["Rap","Spoken Word"],["Orchestra","Philharmonic"],["Album","EP"],["Lyrics","Verse"],["Concert","Recital"],["Bass","Cello"],["Flute","Recorder"],["Violin","Viola"],["Trumpet","Trombone"],["Saxophone","Clarinet"],["Sitar","Sarangi"],["DJ","Producer"],["Choir","Ensemble"],["Solo","Duet"],["Rhythm","Beat"],["Melody","Tune"],["Playlist","Mixtape"],["Ballad","Lullaby"],["Riff","Hook"],["Studio","Recording Room"],["Microphone","Headset"],["Harmony","Counterpoint"],["Tempo","Pace"],["Note","Chord"],["Remix","Cover"],["Bhajan","Qawwali"],["Opera","Musical"],["Acoustic","Unplugged"],["Verse","Stanza"],["Bridge","Interlude"],["Band","Group"],["Tour","Road Show"],["Autotune","Pitch Correction"],["Synthesizer","Sampler"],["Music Video","Live Performance"],["Genre","Style"]],
+"💼 Jobs & Professions":[["Doctor","Surgeon"],["Teacher","Professor"],["Pilot","Air Traffic Controller"],["Chef","Baker"],["Police","Detective"],["Lawyer","Judge"],["Engineer","Architect"],["Nurse","Paramedic"],["Journalist","Reporter"],["Accountant","Auditor"],["Photographer","Videographer"],["Farmer","Horticulturist"],["Scientist","Researcher"],["Soldier","Commando"],["Driver","Chauffeur"],["Plumber","Electrician"],["Dentist","Orthodontist"],["Pharmacist","Chemist"],["Librarian","Archivist"],["Social Worker","Counsellor"],["Firefighter","Rescue Worker"],["Translator","Interpreter"],["Economist","Statistician"],["Psychologist","Psychiatrist"],["Nutritionist","Dietitian"],["Carpenter","Cabinet Maker"],["Tailor","Fashion Designer"],["Sailor","Navigator"],["Astronaut","Cosmonaut"],["Painter","Muralist"],["Sculptor","Potter"],["Animator","Illustrator"],["Game Designer","UX Designer"],["Data Analyst","Data Scientist"],["Software Developer","Programmer"],["Banker","Financial Advisor"],["Real Estate Agent","Property Dealer"],["Event Manager","Wedding Planner"],["Veterinarian","Zoologist"],["Actor","Theatre Artist"]],
+"🛍️ Everyday Objects":[["Pen","Pencil"],["Clock","Watch"],["Bag","Backpack"],["Chair","Stool"],["Table","Desk"],["Mirror","Glass"],["Umbrella","Raincoat"],["Bottle","Flask"],["Plate","Bowl"],["Lamp","Torch"],["Key","Lock"],["Comb","Brush"],["Soap","Shampoo"],["Pillow","Cushion"],["Blanket","Quilt"],["Towel","Napkin"],["Broom","Mop"],["Scissors","Knife"],["Ruler","Tape Measure"],["Calendar","Planner"],["Wallet","Purse"],["Charger","Power Bank"],["Stapler","Punch Machine"],["Eraser","Correction Fluid"],["Candle","Incense Stick"],["Curtain","Blind"],["Bucket","Mug"],["Hanger","Hook"],["Dustbin","Recycling Bin"],["Fan","Air Cooler"],["Thermos","Insulated Bottle"],["Alarm","Timer"],["Notebook","Diary"],["Envelope","Postcard"],["Tape","Glue"],["Safety Pin","Clip"],["Doormat","Rug"],["Frame","Canvas"],["Lid","Cap"],["Phone Case","Phone Cover"]],
+"🧪 Science & Nature":[["Atom","Molecule"],["Planet","Moon"],["Volcano","Geyser"],["Rainbow","Aurora"],["Gravity","Magnetism"],["Cell","Tissue"],["DNA","RNA"],["Fossil","Artifact"],["Photosynthesis","Respiration"],["Earthquake","Tremor"],["Tornado","Cyclone"],["Comet","Asteroid"],["Telescope","Microscope"],["Battery","Capacitor"],["Vaccine","Antidote"],["Chromosome","Gene"],["Black Hole","Neutron Star"],["Ecosystem","Biome"],["Fossil Fuel","Biomass"],["Enzyme","Hormone"],["Electron","Proton"],["Radiation","Emission"],["Thermometer","Barometer"],["Osmosis","Diffusion"],["Virus","Bacteria"],["Humidity","Dew Point"],["Alloy","Compound"],["Refraction","Reflection"],["Nucleus","Cytoplasm"],["Photon","Neutrino"],["Tide","Current"],["Sediment","Mineral"],["Biodiversity","Ecology"],["Drought","Famine"],["Monsoon","Trade Wind"],["Ozone","Atmosphere"],["Protein","Amino Acid"],["Carbohydrate","Starch"],["Hypothesis","Theory"],["Laser","LED"]],
+"🏠 Home & Furniture":[["Sofa","Loveseat"],["Bed","Bunk Bed"],["Wardrobe","Almirah"],["Dining Table","Coffee Table"],["Refrigerator","Freezer"],["Washing Machine","Dryer"],["Microwave","Oven"],["Geyser","Boiler"],["Staircase","Elevator"],["Balcony","Terrace"],["Window","Skylight"],["Door","Gate"],["Kitchen","Kitchenette"],["Bedroom","Guest Room"],["Bathroom","Washroom"],["Hallway","Corridor"],["Ceiling Fan","Pedestal Fan"],["Tubelight","Bulb"],["Shelf","Rack"],["Mattress","Futon"],["Carpet","Rug"],["Curtain","Drape"],["Basin","Sink"],["Tap","Faucet"],["Flush","Cistern"],["Chimney","Exhaust Fan"],["Porch","Veranda"],["Pillar","Column"],["Bungalow","Villa"],["Flat","Apartment"],["Duplex","Penthouse"],["Basement","Cellar"],["Attic","Loft"],["Garden","Lawn"],["Garage","Carport"],["Fence","Wall"],["Driveway","Path"],["Compound","Courtyard"],["Mantle","Shelf Unit"],["Frame","Poster"]],
+"👗 Fashion & Clothing":[["Saree","Lehenga"],["Kurta","Sherwani"],["Jeans","Trousers"],["T-Shirt","Polo Shirt"],["Blazer","Suit Jacket"],["Sandals","Slippers"],["Sneakers","Running Shoes"],["Heels","Wedges"],["Dupatta","Scarf"],["Bangle","Bracelet"],["Necklace","Choker"],["Ring","Signet Ring"],["Earring","Stud"],["Watch","Bracelet Watch"],["Belt","Sash"],["Cap","Hat"],["Sunglasses","Goggles"],["Hoodie","Sweatshirt"],["Shorts","Bermuda"],["Skirt","Dress"],["Cardigan","Sweater"],["Trench Coat","Overcoat"],["Gloves","Mittens"],["Tie","Bow Tie"],["Handbag","Clutch"],["Tote Bag","Sling Bag"],["Leggings","Stockings"],["Vest","Tank Top"],["Pyjamas","Nightgown"],["Turban","Pagdi"],["Dhoti","Lungi"],["Anarkali","Palazzo"],["Jumpsuit","Romper"],["Overalls","Dungaree"],["Lace","Embroidery"],["Silk","Satin"],["Cotton","Linen"],["Denim","Chambray"],["Swimsuit","Bikini"],["Scarf","Muffler"]],
+"🚗 Vehicles & Transport":[["Car","SUV"],["Bicycle","Scooter"],["Bus","Minibus"],["Train","Metro"],["Aeroplane","Helicopter"],["Ship","Cruise Liner"],["Motorcycle","Moped"],["Truck","Lorry"],["Auto Rickshaw","E-Rickshaw"],["Tractor","Bulldozer"],["Submarine","Underwater Drone"],["Yacht","Sailboat"],["Cable Car","Gondola"],["Tram","Monorail"],["Ambulance","Fire Truck"],["Taxi","Cab"],["Jeep","Pickup Truck"],["Van","Minivan"],["Racing Car","Sports Car"],["Electric Car","Hybrid Car"],["Ferry","Catamaran"],["Hovercraft","Hydrofoil"],["Glider","Paraglider"],["Hot Air Balloon","Airship"],["Space Shuttle","Rocket"],["Canoe","Kayak"],["Raft","Dinghy"],["Cargo Ship","Tanker"],["Skateboard","Longboard"],["Roller Skates","In-line Skates"],["Segway","Hoverboard"],["Funicular","Rack Railway"],["Bullet Train","High Speed Rail"],["Horse Cart","Bullock Cart"],["Rickshaw","Pedicab"],["Snowmobile","Snowcat"],["Jet Ski","Waverunner"],["Microlight","Ultralight Aircraft"],["Go-Kart","Quad Bike"],["Parachute","Wing Suit"]],
+"💻 Technology":[["Laptop","Notebook"],["Smartphone","Tablet"],["Keyboard","Numpad"],["Mouse","Trackpad"],["Printer","Scanner"],["Router","Modem"],["Wi-Fi","Bluetooth"],["USB","Memory Card"],["Hard Drive","SSD"],["RAM","Cache"],["CPU","GPU"],["Monitor","Display"],["Operating System","Kernel"],["Browser","Search Engine"],["App","Software"],["Cloud","Server"],["Password","PIN"],["Virus","Malware"],["Firewall","Antivirus"],["Encryption","Decryption"],["Artificial Intelligence","Machine Learning"],["Robot","Drone"],["Smartwatch","Fitness Band"],["Earbuds","Headphones"],["Speaker","Soundbar"],["Camera","Webcam"],["Projector","Smartboard"],["Chatbot","Virtual Assistant"],["Database","Data Warehouse"],["API","SDK"],["Algorithm","Code"],["Bug","Glitch"],["Update","Patch"],["Backup","Restore"],["Social Media","Messaging App"],["E-Commerce","Digital Wallet"],["QR Code","Barcode"],["NFT","Cryptocurrency"],["VR Headset","AR Glasses"],["5G","LTE"]],
+"🎉 Celebrations & Events":[["Birthday","Anniversary"],["Wedding","Engagement"],["Festival","Fair"],["Diwali","Holi"],["Eid","Christmas"],["New Year","New Year's Eve"],["Graduation","Convocation"],["Party","Gathering"],["Carnival","Parade"],["Concert","Music Festival"],["Ceremony","Ritual"],["Award Show","Gala"],["Sports Day","Field Day"],["Cultural Event","Exhibition"],["Conference","Summit"],["Seminar","Workshop"],["Picnic","Outing"],["Reunion","Get-Together"],["Inauguration","Launch Event"],["Charity Event","Fundraiser"],["Fashion Show","Runway"],["Film Premiere","Red Carpet"],["Bonfire","Campfire"],["Surprise Party","Flash Mob"],["Mehendi","Sangeet"],["Baby Shower","Naming Ceremony"],["Housewarming","Open House"],["Potluck","Dinner Party"],["Talent Show","Open Mic"],["Quiz Night","Game Night"],["Hackathon","Coding Contest"],["Book Launch","Reading Club"],["Art Exhibition","Gallery Opening"],["Science Fair","Tech Expo"],["Debate","Discussion Panel"],["Comic Con","Fan Meet"],["Election","Rally"],["Marathon","Fun Run"],["Auction","Exhibition Sale"],["Protest","March"]],
+"🧠 Mythology & History":[["Zeus","Poseidon"],["Rama","Krishna"],["Hanuman","Garuda"],["Thor","Odin"],["Pharaoh","Emperor"],["Pyramid","Ziggurat"],["Gladiator","Warrior"],["Roman Empire","Greek Empire"],["Alexander","Caesar"],["Cleopatra","Nefertiti"],["Samurai","Ninja"],["Viking","Barbarian"],["Trojan Horse","Siege Weapon"],["Oracle","Prophet"],["Myth","Legend"],["Scroll","Manuscript"],["Chariot","Cavalry"],["Temple","Shrine"],["Tomb","Mausoleum"],["Sacrifice","Ritual"],["Deity","Demigod"],["Dragon","Wyvern"],["Phoenix","Thunderbird"],["Centaur","Minotaur"],["Mermaid","Siren"],["Witch","Sorceress"],["Knight","Paladin"],["Castle","Citadel"],["Throne","Crown"],["Treaty","Alliance"],["Revolution","Rebellion"],["Colony","Empire"],["Trade Route","Silk Road"],["Battle","Siege"],["Coronation","Enthronement"],["Exile","Banishment"],["Heresy","Blasphemy"],["Crusade","Holy War"],["Crest","Coat of Arms"],["Inquisition","Trial"]]
+};
+
+let S={
+  playerCount:4,players:[],selectedCats:[],customCats:{},
+  civilianWord:"",imposterWord:"",assignments:[],
+  currentReveal:0,wordShown:false,
+  activePlayers:[],eliminated:[],imposterName:"",
+  roundNum:1,selectedVote:null,
+  timerMinutes:10,timerInterval:null,timerSeconds:0,isFinalVote:false,
+  quickCats:[],quickTimer:10
+};
+
+function renderPlayerInputs(){
+  const list=document.getElementById('playerList');list.innerHTML='';
+  for(let i=0;i<S.playerCount;i++){
+    const row=document.createElement('div');row.className='player-input-row';
+    row.innerHTML=`<div class="player-num">${i+1}</div><input type="text" placeholder="Player ${i+1}" value="${S.players[i]||''}" oninput="S.players[${i}]=this.value"/>`;
+    list.appendChild(row);
+  }
+}
+
+function renderCats(gridId,key){
+  const grid=document.getElementById(gridId);grid.innerHTML='';
+  const all={...CATEGORIES,...S.customCats};
+  Object.keys(all).forEach(cat=>{
+    const sel=S[key].includes(cat);
+    const btn=document.createElement('button');
+    btn.className='cat-btn'+(sel?' selected':'');
+    btn.innerHTML=`<span class="cat-check">✓</span><span>${cat}</span>`;
+    btn.onclick=()=>toggleCat(cat,key,gridId);
+    grid.appendChild(btn);
+  });
+}
+
+function toggleCat(cat,key,gridId){
+  const idx=S[key].indexOf(cat);
+  if(idx>-1)S[key].splice(idx,1);else S[key].push(cat);
+  renderCats(gridId,key);
+}
+
+function changeCount(d){
+  const n=S.playerCount+d;if(n<2||n>10)return;
+  S.playerCount=n;document.getElementById('playerCount').textContent=n;
+  renderPlayerInputs();
+}
+
+function selectTimer(m){
+  S.timerMinutes=m;
+  [5,10,15].forEach(v=>document.getElementById('t'+v).classList.toggle('active',v===m));
+}
+function selectTimerQ(m){
+  S.quickTimer=m;
+  [5,10,15].forEach(v=>document.getElementById('qt'+v).classList.toggle('active',v===m));
+}
+
+let _mq=false;
+function openModal(q){
+  _mq=q;
+  const n=document.getElementById(q?'customCatNameQ':'customCatName').value.trim();
+  document.getElementById('modalTitle').textContent='Add: '+(n||'Custom Category');
+  document.getElementById('modalPairs').value='';
+  document.getElementById('catModal').classList.add('open');
+}
+function closeModal(){document.getElementById('catModal').classList.remove('open');}
+function saveCustomCat(){
+  const nid=_mq?'customCatNameQ':'customCatName';
+  const name=document.getElementById(nid).value.trim();
+  if(!name){showToast('Enter a category name first');return;}
+  const pairs=document.getElementById('modalPairs').value.trim().split('\n')
+    .map(l=>{const p=l.split(':');return p.length===2?[p[0].trim(),p[1].trim()]:null;}).filter(Boolean);
+  if(pairs.length<5){showToast('Add at least 5 word pairs');return;}
+  const key='✏️ '+name;S.customCats[key]=pairs;
+  const sk=_mq?'quickCats':'selectedCats';
+  const gid=_mq?'catGridQuick':'catGrid';
+  if(!S[sk].includes(key))S[sk].push(key);
+  renderCats(gid,sk);
+  document.getElementById(nid).value='';closeModal();showToast('Category added! ✓');
+}
+
+function startGame(){
+  const names=[];
+  for(let i=0;i<S.playerCount;i++) names.push((S.players[i]||'').trim()||'Player '+(i+1));
+  S.players=names;
+  if(S.selectedCats.length===0){showToast('Pick at least one category!');return;}
+  const all={...CATEGORIES,...S.customCats};
+  let pool=[];
+  S.selectedCats.forEach(c=>{if(all[c])pool=pool.concat(all[c]);});
+  const pair=pool[Math.floor(Math.random()*pool.length)];
+  S.civilianWord=pair[0];S.imposterWord=pair[1];
+  const sh=[...names].sort(()=>Math.random()-0.5);
+  S.imposterName=sh[0];
+  S.assignments=names.map(n=>({name:n,role:n===S.imposterName?'imposter':'civilian',word:n===S.imposterName?S.imposterWord:S.civilianWord}));
+  S.activePlayers=[...names];S.eliminated=[];
+  S.currentReveal=0;S.wordShown=false;S.roundNum=1;S.isFinalVote=false;
+  S.timerSeconds=S.timerMinutes*60;
+  showPage('page-reveal');renderReveal();
+  document.getElementById('homeBtn').style.display='flex';
+}
+
+function startQuickGame(){
+  if(S.quickCats.length===0){showToast('Pick at least one category!');return;}
+  S.selectedCats=[...S.quickCats];S.timerMinutes=S.quickTimer;startGame();
+}
+
+function renderReveal(){
+  const total=S.playerCount,idx=S.currentReveal;
+  const dots=document.getElementById('progressDots');dots.innerHTML='';
+  for(let i=0;i<total;i++){
+    const d=document.createElement('div');
+    d.className='dot'+(i<idx?' done':i===idx?' active':'');dots.appendChild(d);
+  }
+  document.getElementById('revealPlayerName').textContent=S.assignments[idx].name;
+  S.wordShown=false;
+  document.getElementById('revealContent').innerHTML='<div class="reveal-mask">● ● ● ● ●</div>';
+  document.getElementById('showBtn').style.display='';
+  const isLast=idx===total-1;
+  document.getElementById('nextRevealBtn').textContent=isLast?'🎮 Start Game':'Next →';
+}
+
+function showWord(){
+  if(S.wordShown)return;S.wordShown=true;
+  const a=S.assignments[S.currentReveal];
+  document.getElementById('showBtn').style.display='none';
+  document.getElementById('revealContent').innerHTML=`
+    <div class="role-badge ${a.role}">${a.role==='imposter'?'🕵️ Imposter':'👥 Civilian'}</div>
+    <div class="reveal-word ${a.role==='imposter'?'imposter-word':''}">${a.word}</div>`;
+}
+
+function nextReveal(){
+  const isLast=S.currentReveal===S.playerCount-1;
+  if(isLast){showPage('page-vote');renderVotePage();startTimer();return;}
+  S.currentReveal++;renderReveal();
+}
+
+function startTimer(){
+  clearInterval(S.timerInterval);updateTimerDisplay();
+  S.timerInterval=setInterval(()=>{
+    S.timerSeconds--;
+    if(S.timerSeconds<=0){S.timerSeconds=0;clearInterval(S.timerInterval);triggerFinalVote();}
+    updateTimerDisplay();
+  },1000);
+}
+
+function updateTimerDisplay(){
+  const m=Math.floor(S.timerSeconds/60),s=S.timerSeconds%60;
+  const str=m+':'+String(s).padStart(2,'0');
+  const clock=document.getElementById('timerClock');
+  const disp=document.getElementById('timerDisplay');
+  const icon=document.getElementById('timerIcon');
+  if(!clock)return;
+  clock.textContent=str;
+  const urgent=S.timerSeconds<=60&&S.timerSeconds>0;
+  clock.className='timer-clock'+(urgent?' urgent':'');
+  disp.className='timer-display'+(urgent?' urgent':'');
+  icon.textContent=S.timerSeconds<=60?'🚨':'⏳';
+}
+
+function triggerFinalVote(){
+  S.isFinalVote=true;
+  document.getElementById('timerClock').textContent='0:00';
+  document.getElementById('timerDisplay').className='timer-display final-mode';
+  document.getElementById('timerIcon').textContent='⚠️';
+  document.getElementById('finalVoteBanner').classList.add('show');
+  document.getElementById('wrongBanner').classList.remove('show');
+  document.getElementById('voteSubmitBtn').textContent='⚡ Final Vote — Submit';
+}
+
+function renderVotePage(){
+  document.getElementById('roundBadge').textContent='🗳 Round '+S.roundNum;
+  document.getElementById('wrongBanner').classList.remove('show');
+  document.getElementById('finalVoteBanner').classList.remove('show');
+  S.selectedVote=null;
+  const rem=document.getElementById('playersRemaining');rem.innerHTML='';
+  S.activePlayers.forEach(p=>{const c=document.createElement('div');c.className='player-chip';c.textContent=p;rem.appendChild(c);});
+  S.eliminated.forEach(p=>{const c=document.createElement('div');c.className='player-chip eliminated';c.textContent=p;rem.appendChild(c);});
+  const list=document.getElementById('voteList');list.innerHTML='';
+  S.activePlayers.forEach(p=>{
+    const item=document.createElement('div');item.className='vote-item';item.id='vi-'+p;
+    item.innerHTML=`<div class="vote-radio"><div class="vote-radio-inner"></div></div><div class="vote-name">${p}</div>`;
+    item.onclick=()=>selectVote(p);list.appendChild(item);
+  });
+  document.getElementById('voteSubmitBtn').textContent='Submit Vote';
+  if(S.isFinalVote)triggerFinalVote();
+}
+
+function selectVote(name){
+  S.selectedVote=name;
+  document.querySelectorAll('.vote-item').forEach(el=>el.classList.remove('selected'));
+  const el=document.getElementById('vi-'+name);if(el)el.classList.add('selected');
+}
+
+function submitVote(){
+  if(!S.selectedVote){showToast('Select a player first!');return;}
+  const voted=S.selectedVote;
+  const assignment=S.assignments.find(a=>a.name===voted);
+  const isImposter=assignment.role==='imposter';
+  if(S.isFinalVote){
+    clearInterval(S.timerInterval);
+    if(isImposter){showWin('civilian','The group caught the imposter on the final vote! Civilians win!');}
+    else{showWin('imposter',`${voted} was innocent — a Civilian! The real imposter ${S.imposterName} slipped away.`);}
+    return;
+  }
+  S.activePlayers=S.activePlayers.filter(p=>p!==voted);S.eliminated.push(voted);
+  if(isImposter){clearInterval(S.timerInterval);showWin('civilian',`${voted} was exposed as the imposter in round ${S.roundNum}!`);return;}
+  if(S.activePlayers.includes(S.imposterName)&&S.activePlayers.length<=2){
+    clearInterval(S.timerInterval);showWin('imposter','The imposter survived to the final two. They blend in too well!');return;
+  }
+  S.roundNum++;
+  const banner=document.getElementById('wrongBanner');
+  banner.innerHTML=`❌ <strong>${voted}</strong> was a Civilian — wrong guess! The imposter is still among you. ${S.activePlayers.length} players remain.`;
+  banner.classList.add('show');
+  document.getElementById('roundBadge').textContent='🗳 Round '+S.roundNum;
+  S.selectedVote=null;
+  const rem=document.getElementById('playersRemaining');rem.innerHTML='';
+  S.activePlayers.forEach(p=>{const c=document.createElement('div');c.className='player-chip';c.textContent=p;rem.appendChild(c);});
+  S.eliminated.forEach(p=>{const c=document.createElement('div');c.className='player-chip eliminated';c.textContent=p;rem.appendChild(c);});
+  const list=document.getElementById('voteList');list.innerHTML='';
+  S.activePlayers.forEach(p=>{
+    const item=document.createElement('div');item.className='vote-item';item.id='vi-'+p;
+    item.innerHTML=`<div class="vote-radio"><div class="vote-radio-inner"></div></div><div class="vote-name">${p}</div>`;
+    item.onclick=()=>selectVote(p);list.appendChild(item);
+  });
+}
+
+function showWin(winner,desc){
+  showPage('page-win');
+  if(winner==='civilian'){
+    document.getElementById('winEmoji').textContent='🎉';
+    document.getElementById('winTitle').textContent='Civilians Win!';
+    document.getElementById('winTitle').className='win-title-big civ';
+  }else{
+    document.getElementById('winEmoji').textContent='🕵️';
+    document.getElementById('winTitle').textContent='Imposter Wins!';
+    document.getElementById('winTitle').className='win-title-big imp';
+  }
+  document.getElementById('winDesc').textContent=desc||'';
+  document.getElementById('winCivWord').textContent=S.civilianWord;
+  document.getElementById('winImpWord').textContent=S.imposterWord;
+  document.getElementById('winImpNames').innerHTML='The imposter was: <span>'+S.imposterName+'</span>';
+  if(winner==='civilian')setTimeout(spawnConfetti,200);
+}
+
+function spawnConfetti(){
+  const canvas=document.getElementById('confettiCanvas');if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight;
+  const colors=['#FE9677','#F64668','#984063','#41436A','#ffffff','#ffd700'];
+  const particles=Array.from({length:130},()=>({
+    x:Math.random()*canvas.width,y:Math.random()*-canvas.height*0.5,
+    r:3+Math.random()*6,color:colors[Math.floor(Math.random()*colors.length)],
+    speed:2+Math.random()*4,spin:(Math.random()-0.5)*0.25,angle:Math.random()*Math.PI*2
+  }));
+  let frame,start=Date.now();
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p=>{p.y+=p.speed;p.angle+=p.spin;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);
+      ctx.fillStyle=p.color;ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.5);ctx.restore();
+    });
+    if(Date.now()-start<4000)frame=requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function playAgain(){
+  S.quickCats=[...S.selectedCats];S.quickTimer=S.timerMinutes;
+  renderCats('catGridQuick','quickCats');selectTimerQ(S.quickTimer);
+  document.getElementById('quickStartInfo').textContent='Players: '+S.players.join(', ');
+  showPage('page-quickstart');
+}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');window.scrollTo(0,0);
+}
+function goHome(){
+  clearInterval(S.timerInterval);showPage('page-setup');
+  document.getElementById('homeBtn').style.display='none';
+}
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+renderPlayerInputs();renderCats('catGrid','selectedCats');
+</script>
+</body>
+</html>
